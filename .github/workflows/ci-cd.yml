@@ -1,0 +1,30 @@
+name: Khvostiki CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v4
+
+      - name: Проверка файлов проекта
+        run: |
+          test -f index.html
+          test -f Dockerfile
+          test -f default.conf
+
+      - name: Сборка Docker-образа
+        run: docker build -t khvostiki:latest .
+
+      - name: Проверка запуска контейнера
+        run: |
+          docker run -d -p 8080:80 --name khvostiki-test khvostiki:latest
+          sleep 5
+          curl --fail http://localhost:8080
+          docker stop khvostiki-test
