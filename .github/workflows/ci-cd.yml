@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  build:
+  build-test-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -40,3 +40,10 @@ jobs:
         run: |
           docker tag khvostiki:latest believe12/khvostiki:latest
           docker push believe12/khvostiki:latest
+
+      - name: Запуск развёртывания на Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "$RENDER_DEPLOY_HOOK_URL"
